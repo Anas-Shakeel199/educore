@@ -18,12 +18,13 @@ import {
   forgotPasswordController,
   resetPasswordController,
 } from "./auth.controller.js";
+import { forgotPasswordRateLimiter, loginRateLimiter, resetPasswordRateLimiter } from "../../middlewares/authRateLimit.middleware.js";
 
 const router = Router();
 
 router.post("/register", validate(registerSchema), register);
 
-router.post("/login", validate(loginSchema), login);
+router.post("/login", loginRateLimiter, validate(loginSchema), login);
 
 router.post("/logout", logout);
 
@@ -33,12 +34,14 @@ router.post("/refresh", refreshTokens);
 
 router.post(
   "/forgot-password",
+  forgotPasswordRateLimiter,
   validate(forgotPasswordSchema),
   forgotPasswordController,
 );
 
 router.post(
   "/reset-password",
+  resetPasswordRateLimiter,
   validate(resetPasswordSchema),
   resetPasswordController
 );
